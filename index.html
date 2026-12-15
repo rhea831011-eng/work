@@ -36,7 +36,7 @@ footer .caption{display:none}
 @media(max-height:540px) and (orientation:landscape){nav{grid-template-columns:repeat(8,1fr);width:95vw;margin-top:10px}.tile{width:44px}.app{font-size:11px}header time{font-size:22px}footer{padding:6px}footer .caption{display:none}footer .tile{margin:auto}main{padding:10px 0}}
 dialog{color:white;background:#242528;border:1px solid #ffffff44;border-radius:22px;width:min(460px,95vw);padding:24px;text-align:left}dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}input,select,dialog button{width:100%;padding:12px;border-radius:10px;background:#393b40;border:none;color:white;margin:7px 0 14px}dialog button{width:auto;margin:5px}#save{background:#126bd8}p{color:#ccc;font:14px/1.6 sans-serif}.tile img{width:100%;height:100%;object-fit:cover}
 time{cursor:pointer}#gear[hidden]{display:none}#gear{z-index:2}dialog{max-height:88dvh;overflow:auto}dialog h2{margin-top:0}#sample{vertical-align:middle}nav{grid-auto-rows:auto;row-gap:20px}</style>
-<svg style="position:absolute;width:0;height:0;filter:none"><defs><filter id="cut" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -0.7"/></filter></defs></svg><div id=wall></div><header><time></time><span id=date></span></header><button id=gear hidden aria-label="관리자 설정">⚙︎</button>
+<svg style="position:absolute;width:0;height:0;filter:none"><defs><filter id="cut" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -0.7"/></filter></defs></svg><div id=wall></div><header><button id=clockButton aria-label="현재 위치 날씨 보기"><time></time></button><span id=date></span></header><button id=gear aria-label="관리자 설정">⚙︎</button>
 <button id=leave hidden style="position:absolute;top:4vh;right:4vw;font-size:13px">로그아웃</button><dialog id=login><h2>구글 로그인</h2><p>구글 계정으로 로그인하면 바로 요청을 작성할 수 있어요.</p><div id=google></div><p id=msg role=status></p><button onclick="this.parentElement.close()">닫기</button></dialog>
 <dialog id=settings><h2>런처 설정</h2><select id=pick aria-label="수정할 항목"></select>
 <div id=fields><label>프로그램 이름<input id=titleInput maxlength=32></label><label>연결 주소<input id=link type=url placeholder="https://"></label><label><input type=checkbox id=hide style="width:auto"> 화면에서 숨기기</label></div>
@@ -59,7 +59,22 @@ time{cursor:pointer}#gear[hidden]{display:none}#gear{z-index:2}dialog{max-height
 <div class=line><label><input type=checkbox id=urgent> 긴급</label><button id=sendReq class=primary>김과장에게 접수</button></div>
 </form>
 </dialog>
-<nav></nav><main><button id=logo aria-label="구글 로그인"></button></main><footer></footer>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&display=swap">
+<style>
+time{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;letter-spacing:.035em;font-variant-numeric:lining-nums tabular-nums}
+#clockButton{display:block;text-align:left}#logo{cursor:default}#gear{opacity:.55;font-size:21px}#gear:hover{opacity:1}
+#leave{right:calc(5vw + 180px)!important;top:27px!important;font-size:11px!important}
+#weather{width:min(410px,94vw);background:linear-gradient(145deg,#343943,#202329);text-align:center}
+#weather h2{font-size:18px;margin:0 0 18px}#weather p{line-height:1.6}#degrees{font:300 64px "Cormorant Garamond",Georgia,serif}#weather a{color:#b7d5fa}#weather input{font-size:16px}#weather .actions{display:flex;justify-content:center;flex-wrap:wrap}#weather .actions button{margin:5px;font-size:13px}#weatherResult[hidden]{display:none}#weatherMeta{font-size:12px}
+</style>
+<dialog id=weather>
+<h2>오늘의 날씨</h2><p id=weatherStatus role=status>위치를 확인하고 있어요.</p>
+<div id=weatherResult hidden><div id=degrees></div><p id=weatherDesc></p><p id=weatherRange></p><p id=weatherMeta></p></div>
+<form id=weatherSearch><input id=weatherPlace aria-label="날씨 지역" placeholder="지역명 입력 · 예: Seoul" maxlength=80><button>지역으로 조회</button></form>
+<div class=actions><button id=locate>현재 위치</button><button id=weatherClose>닫기</button></div>
+<p style="font-size:11px;color:#aaa">위치 조회 시 대략적인 좌표가 날씨 제공처로 전달돼요.<br>Weather data by <a href="https://wttr.in" target="_blank" rel="noopener">wttr.in</a></p>
+</dialog>
+<nav></nav><main><div id=logo aria-label="DOUBLE SQUAD"></div></main><footer></footer>
 
 <script>
 const $=s=>document.querySelector(s),names='행사장 발주서|미출고 관리|원청 발주|입출고 전표|재고표 조회|자료 관리|통합 CS|이지어드민|CJ 기업고객|네이버웍스|웍스 드라이브|카카오톡|회사 로고|배경화면'.split('|'),
@@ -102,12 +117,12 @@ async function sync(credential=''){
  const until=JSON.parse(atob(credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000
  if(until<=Date.now())throw Error('다시 로그인해 주세요.')
  token=credential;clearTimeout(expiry);expiry=setTimeout(signout,until-Date.now())
- sessionStorage.setItem('ds.auth',token);isAdmin=body.admin===true;gear.hidden=!isAdmin;$('#leave').hidden=isAdmin;login.close()
+ sessionStorage.setItem('ds.auth',token);isAdmin=body.admin===true;gear.hidden=false;$('#leave').hidden=isAdmin;login.close()
  }
  config=body.config;version=body.version;draw();if(credential)afterLogin()
 }
 function signout(){mailLogout();
- ++epoch;token='';clearTimeout(expiry);sessionStorage.removeItem('ds.auth');gear.hidden=true;isAdmin=false;$('#leave').hidden=true;$('#emails').value=''
+ ++epoch;token='';clearTimeout(expiry);sessionStorage.removeItem('ds.auth');gear.hidden=false;isAdmin=false;$('#leave').hidden=true;$('#emails').value=''
  panel.close();panel.querySelectorAll('input').forEach(el=>el.value='');pick.replaceChildren();$('#sample').removeAttribute('src');img=''
  delete config[5];delete config[34];delete config[6];draw();sync().catch(()=>{})
 }
@@ -129,7 +144,7 @@ function ask(){
  document.head.append(lib)
  }
 }
-$('#logo').onclick=ask;$('time').onclick=ask
+
 function paint(){ $('#sample').hidden=!img;if(img)$('#sample').src=img;else $('#sample').removeAttribute('src') }
 function edit(k){
  editor++;i=k;pick.replaceChildren()
@@ -144,7 +159,7 @@ function edit(k){
  $('#scope').textContent=k===34?'접근 권한은 정산서 허용 계정과 동일하게 적용돼요.':privateSlot(k)?'관리자와 지정한 계정만 연결 주소를 볼 수 있어요.':'저장하면 공개 런처에 반영돼요. 비공개 주소는 입력하지 마세요.'
  $('#reset').textContent=k>=14&&k!==34?'삭제':'초기화';$('#info').textContent=''
 }
-$('#leave').onclick=signout;gear.onclick=()=>{if(isAdmin){edit(0);panel.showModal()}}
+$('#leave').onclick=signout;gear.onclick=()=>{if(isAdmin){edit(0);panel.showModal()}else{if(token)signout();ask()}}
 pick.onchange=()=>edit(+pick.value)
 $('#close').onclick=()=>panel.close();$('#logout').onclick=signout
 $('#clearPic').onclick=()=>{editor++;img='';paint();$('#upload').value=''}
@@ -261,5 +276,34 @@ $('#query').oninput=renderRows;$('#archive').onclick=()=>{archived=!archived;ren
 draw()
 sync(sessionStorage.getItem('ds.auth')||'').catch(()=>{if(sessionStorage.getItem('ds.auth'))signout()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isAdmin&&!login.open)sync(token).catch(()=>{if(token)signout()})})
+
+
+const weather=$('#weather');let weatherSeq=0,weatherAbort;const weatherCache=new Map()
+function weatherMessage(s){$('#weatherStatus').textContent=s}
+async function forecast(place){
+ const seq=++weatherSeq;weatherAbort?.abort();$('#weatherResult').hidden=true;weatherMessage('날씨를 불러오는 중…')
+ try{
+ let data=weatherCache.get(place),cached=data&&Date.now()-data.at<15*60000
+ if(!cached){weatherAbort=new AbortController();const timeout=setTimeout(()=>weatherAbort.abort(),18000)
+ try{const r=await fetch('https://wttr.in/'+encodeURIComponent(place)+'?format=j1&lang=ko',{signal:weatherAbort.signal});if(!r.ok)throw Error();data={at:Date.now(),body:await r.json()};weatherCache.set(place,data)}finally{clearTimeout(timeout)}}
+ if(seq!==weatherSeq||!weather.open)return
+ const c=data.body.current_condition?.[0],day=data.body.weather?.[0],area=data.body.nearest_area?.[0]?.areaName?.[0]?.value
+ if(!c||!day)throw Error()
+ $('#degrees').textContent=c.temp_C+'°'
+ $('#weatherDesc').textContent=(c.lang_ko?.[0]?.value||c.weatherDesc?.[0]?.value||'')+' · 체감 '+c.FeelsLikeC+'°'
+ $('#weatherRange').textContent='최저 '+day.mintempC+'° / 최고 '+day.maxtempC+'° · 습도 '+c.humidity+'%'
+ $('#weatherMeta').textContent=(area||place)+' 인근 · 관측 '+(c.localObsDateTime||c.observation_time||'')+' · 예보 '+day.date
+ $('#weatherResult').hidden=false;weatherMessage('현재 위치 기준 인근 지역 날씨')
+ }catch{if(seq===weatherSeq&&weather.open)weatherMessage('날씨를 불러오지 못했어요. 지역명을 입력하거나 잠시 후 다시 시도해 주세요.')}
+}
+function locateWeather(){
+ if(!weather.open)weather.showModal();const seq=++weatherSeq;weatherAbort?.abort();$('#weatherResult').hidden=true
+ weatherMessage('위치 사용을 허용하면 현재 위치의 날씨를 볼 수 있어요.')
+ if(!navigator.geolocation){weatherMessage('위치 조회를 지원하지 않아요. 지역명을 입력해 주세요.');return}
+ navigator.geolocation.getCurrentPosition(p=>{if(seq===weatherSeq&&weather.open)forecast(p.coords.latitude.toFixed(2)+','+p.coords.longitude.toFixed(2))},()=>{if(seq===weatherSeq&&weather.open)weatherMessage('위치를 확인하지 못했어요. 지역명으로 조회할 수 있어요.')},{enableHighAccuracy:false,timeout:12000,maximumAge:600000})
+}
+$('#clockButton').onclick=locateWeather;$('#locate').onclick=locateWeather
+$('#weatherClose').onclick=()=>weather.close();weather.onclose=()=>{weatherSeq++;weatherAbort?.abort()}
+$('#weatherSearch').onsubmit=e=>{e.preventDefault();const p=$('#weatherPlace').value.trim();if(p)forecast(p)}
 
 </script></html>
