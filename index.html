@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name=viewport content="width=device-width,initial-scale=1"><title>Double Squad Works</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name=viewport content="width=device-width,initial-scale=1"><title>Double Squad Works</title>
 <style>*{box-sizing:border-box}
 body{margin:0;background:#242425;color:#fafafa;font:500 14px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;isolation:isolate;padding: max(3.5vh,env(safe-area-inset-top)) 3vw max(5vh,env(safe-area-inset-bottom))}
 #wall{position:fixed;inset:0;background:center/cover no-repeat;z-index:-1}
@@ -35,8 +35,14 @@ footer .caption{display:none}
 }
 @media(max-height:540px) and (orientation:landscape){nav{grid-template-columns:repeat(7,1fr);width:95vw;margin-top:10px}.tile{width:44px}.app{font-size:11px}header time{font-size:22px}footer{padding:6px}footer .caption{display:none}footer .tile{margin:auto}main{padding:10px 0}}
 dialog{color:white;background:#242528;border:1px solid #ffffff44;border-radius:22px;width:min(460px,95vw);padding:24px;text-align:left}dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}input,select,dialog button{width:100%;padding:12px;border-radius:10px;background:#393b40;border:none;color:white;margin:7px 0 14px}dialog button{width:auto;margin:5px}#save{background:#126bd8}p{color:#ccc;font:14px/1.6 sans-serif}.tile img{width:100%;height:100%;object-fit:cover}
-</style>
-<svg style="position:absolute;width:0;height:0;filter:none"><defs><filter id="cut" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -0.7"/></filter></defs></svg><div id=wall></div><header><time></time><span id=date></span></header><nav></nav><main><div id=logo></div></main><footer></footer>
+time{cursor:pointer}#gear[hidden]{display:none}#gear{z-index:2}dialog{max-height:88dvh;overflow:auto}dialog h2{margin-top:0}#sample{vertical-align:middle}nav{grid-auto-rows:auto;row-gap:20px}</style>
+<svg style="position:absolute;width:0;height:0;filter:none"><defs><filter id="cut" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -0.7"/></filter></defs></svg><div id=wall></div><header><time></time><span id=date></span></header><button id=gear hidden aria-label="관리자 설정">⚙︎</button>
+<dialog id=login><h2>관리자 로그인</h2><p>직원은 로그인 없이 앱을 이용할 수 있어요.</p><div id=google></div><p id=msg role=status></p><button onclick="this.parentElement.close()">닫기</button></dialog>
+<dialog id=settings><h2>런처 설정</h2><select id=pick aria-label="수정할 항목"></select>
+<div id=fields><label>프로그램 이름<input id=titleInput maxlength=32></label><label>연결 주소<input id=link type=url placeholder="https://"></label><label><input type=checkbox id=hide style="width:auto"> 화면에서 숨기기</label></div>
+<p id=scope></p><label>이미지 변경<input id=upload type=file accept="image/jpeg,image/png,image/webp"></label><img id=sample width=62 hidden><button id=clearPic>기본 이미지</button>
+<p id=info role=status></p><button id=save>저장</button><button id=reset>초기화</button><button id=close>닫기</button><button id=logout>로그아웃</button></dialog>
+<nav></nav><main><button id=logo aria-label="관리자 로그인"></button></main><footer></footer>
 
 <script>
 const $=s=>document.querySelector(s),names='행사장 발주서|미출고 관리|원청 발주|입출고 전표|재고표|자료 관리|업무 지원|이지어드민|CJ 기업고객|네이버웍스|웍스 드라이브|카카오톡|회사 로고|배경화면'.split('|'),
@@ -50,12 +56,103 @@ function draw(){
 $('#wall').className=config[13]?.img?'':'original';$('#wall').style.backgroundImage='url('+ (config[13]?.img||'')+')';
 $('#logo').style.backgroundImage='url('+(config[12]?.img||bg)+')';$('#logo').className=config[12]?.img?'custom':'';$('#logo').hidden=!!config[13]?.img&&!config[12]?.img;
 $('nav').replaceChildren();$('footer').replaceChildren();
-names.slice(0,12).forEach((name,k)=>{
+for(let k=0;k<34;k++){
+if(k===12||k===13||config[k]?.hidden||(k>=14&&!config[k]))continue
+const name=privateSlot(k)&&!token?names[k]:label(k)
 let b=document.createElement('button'),u=config[k]?.url||urls[k],pic=config[k]?.img;
-b.className='app';b.disabled=k===5||k===6||!u;b.style.setProperty('--c','#'+colors[k]);
-let art=paths[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>':['<i>E</i>','<span style="color:#13548b;text-shadow:none;font-size:.68em">CJ</span>','W','<svg viewBox="0 0 24 24"><path fill="white" d="M1 4H9L12 7H23V21H1Z"/></svg>','<span style="background:#382522;color:#ffe000;border-radius:50%;padding:15% 8%;font-size:.39em">TALK</span>'][k-7];
-b.setAttribute('aria-label',name);b.innerHTML='<span class=tile>'+(pic?'<img>':art)+'</span><span class=caption>'+name+'</span>'+(b.disabled?(k===1?'<small>준비 중</small>':'<small>공사 중</small>'):'');if(pic)b.querySelector('img').src=pic;
+b.className='app';b.disabled=!u||(privateSlot(k)&&!token);b.style.setProperty('--c','#'+colors[k]||'307ab2');
+let art=paths[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>':['<i>E</i>','<span style="color:#13548b;text-shadow:none;font-size:.68em">CJ</span>','W','<svg viewBox="0 0 24 24"><path fill="white" d="M1 4H9L12 7H23V21H1Z"/></svg>','<span style="background:#382522;color:#ffe000;border-radius:50%;padding:15% 8%;font-size:.39em">TALK</span>'][k-7]||'＋';
+b.setAttribute('aria-label',name);b.innerHTML='<span class=tile>'+(pic?'<img>':art)+'</span><span class=caption></span>'+(b.disabled?(k===1?'<small>준비 중</small>':'<small>공사 중</small>'):'');b.querySelector('.caption').textContent=name;if(pic)b.querySelector('img').src=pic;
 b.title=b.disabled?(k===1?'준비 중':'공사 중'):u?(k===11?'카카오톡 웹 안내':'새 탭에서 열기'):'주소 등록';
-if(!b.disabled)b.onclick=()=>window.open(u,'_blank','noopener,noreferrer');$(k<7?'nav':'footer').append(b)})}
+if(!b.disabled)b.onclick=()=>window.open(u,'_blank','noopener,noreferrer');$(k<7||k>=14?'nav':'footer').append(b)}}
+const api='https://dsworks-settings-831.rhea831011.chatgpt.site', client='26843205774-8a3khkdu8s2c34r7o3t40u6fk09q6ej1.apps.googleusercontent.com'
+let token='',version='',epoch=0,expiry,loading=false,editor=0
+const login=$('#login'),panel=$('#settings'),gear=$('#gear'),pick=$('#pick')
+const privateSlot=k=>k===5||k===6
+function label(k){return config[k]?.name||(names[k]||'새 프로그램')}
+async function sync(credential=''){
+ const seq=++epoch
+ const r=await fetch(api+(credential?'/admin':'/config'),{cache:'no-store',headers:credential?{Authorization:'Bearer '+credential}:{}})
+ if(!r.ok)throw Error(r.status===403?'관리자 계정을 확인해 주세요.':'설정을 불러오지 못했어요.')
+ const body=await r.json()
+ if(seq!==epoch)return
+ if(credential){
+ const until=JSON.parse(atob(credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000
+ if(until<=Date.now())throw Error('다시 로그인해 주세요.')
+ token=credential;clearTimeout(expiry);expiry=setTimeout(signout,until-Date.now())
+ sessionStorage.setItem('ds.auth',token);gear.hidden=false;login.close()
+ }
+ config=body.config;version=body.version;draw()
+}
+function signout(){
+ ++epoch;token='';clearTimeout(expiry);sessionStorage.removeItem('ds.auth');gear.hidden=true
+ panel.close();panel.querySelectorAll('input').forEach(el=>el.value='');pick.replaceChildren();$('#sample').removeAttribute('src');img=''
+ delete config[5];delete config[6];draw();sync().catch(()=>{})
+}
+function ask(){
+ if(token)return gear.click()
+ login.showModal()
+ if(!loading){
+ loading=true;$('#msg').textContent='구글 로그인 준비 중…'
+ const lib=document.createElement('script');lib.src='https://accounts.google.com/gsi/client'
+ lib.onerror=()=>{loading=false;$('#msg').textContent='로그인 모듈을 불러오지 못했어요. 다시 시도해 주세요.'}
+ lib.onload=()=>{
+ google.accounts.id.initialize({client_id:client,callback:async result=>{
+ $('#msg').textContent='관리자 확인 중…'
+ try{await sync(result.credential);$('#msg').textContent=''}catch(e){$('#msg').textContent=e.message}
+ }})
+ google.accounts.id.renderButton($('#google'),{theme:'filled_black',size:'large',locale:'ko'})
+ $('#msg').textContent=''
+ }
+ document.head.append(lib)
+ }
+}
+$('#logo').onclick=ask;$('time').onclick=ask
+function paint(){ $('#sample').hidden=!img;if(img)$('#sample').src=img;else $('#sample').removeAttribute('src') }
+function edit(k){
+ editor++;i=k;pick.replaceChildren()
+ for(let j=0;j<34;j++)if(j<14||config[j])pick.add(new Option(label(j),j))
+ const free=Array.from({length:20},(_,x)=>14+x).find(j=>!config[j])
+ if(free)pick.add(new Option('＋ 프로그램 추가',free))
+ pick.value=String(k);$('#fields').hidden=k===12||k===13
+ $('#titleInput').value=k>=14&&!config[k]?'':label(k);$('#link').value=config[k]?.url||urls[k]||''
+ $('#hide').checked=!!config[k]?.hidden;$('#upload').value='';img=config[k]?.img||'';paint()
+ $('#scope').textContent=privateSlot(k)?'이 항목은 관리자에게만 표시돼요.':'저장하면 공개 런처에 반영돼요. 비공개 주소는 입력하지 마세요.'
+ $('#reset').textContent=k>=14?'삭제':'초기화';$('#info').textContent=''
+}
+gear.onclick=()=>{if(token){edit(0);panel.showModal()}}
+pick.onchange=()=>edit(+pick.value)
+$('#close').onclick=()=>panel.close();$('#logout').onclick=signout
+$('#clearPic').onclick=()=>{editor++;img='';paint();$('#upload').value=''}
+$('#upload').onchange=async e=>{
+ const f=e.target.files[0],seq=++editor;if(!f)return
+ if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>1100000){$('#info').textContent='1MB 이하 PNG, JPG, WEBP 파일을 선택해 주세요.';return}
+ const reader=new FileReader();reader.onload=()=>{if(seq===editor&&token){img=reader.result;paint();$('#info').textContent=''}};reader.readAsDataURL(f)
+}
+async function change(reset){
+ if(!token)return
+ const next={...config},k=i,u=$('#link').value.trim(),name=$('#titleInput').value.trim()
+ if(reset){if(!confirm('이 항목을 '+(k>=14?'삭제':'초기화')+'할까요?'))return;delete next[k]}
+ else if(k===12||k===13)next[k]={img}
+ else{
+ if(!name||(!u&&k>=14)){ $('#info').textContent='이름과 연결 주소를 확인해 주세요.';return }
+ if(u){try{if(new URL(u).protocol!=='https:')throw Error()}catch{$('#info').textContent='https:// 주소를 입력해 주세요.';return}}
+ next[k]={url:u,img,hidden:$('#hide').checked,name}
+ }
+ $('#info').textContent='저장 중…';$('#save').disabled=$('#reset').disabled=pick.disabled=true
+ const active=token
+ try{
+ const r=await fetch(api+'/admin',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({config:next,version})})
+ if(active!==token)return
+ if(r.status===403){signout();return}
+ if(!r.ok)throw Error(r.status===409?'다른 변경이 있어요. 새로고침 후 다시 시도해 주세요.':r.status===413?'이미지 용량을 줄여 주세요.':'저장하지 못했어요. 입력값을 확인해 주세요.')
+ const body=await r.json();if(active!==token)return
+ version=body.version;config=next;draw();edit(reset&&k>=14?0:k);$('#info').textContent='저장했어요.'
+ }catch(e){$('#info').textContent=e.message}finally{$('#save').disabled=$('#reset').disabled=pick.disabled=false}
+}
+$('#save').onclick=()=>change(false);$('#reset').onclick=()=>change(true)
 draw()
+sync(sessionStorage.getItem('ds.auth')||'').catch(()=>{if(sessionStorage.getItem('ds.auth'))signout()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!token&&!login.open)sync().catch(()=>{})})
+
 </script></html>
