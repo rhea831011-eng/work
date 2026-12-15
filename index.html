@@ -37,7 +37,7 @@ footer .caption{display:none}
 dialog{color:white;background:#242528;border:1px solid #ffffff44;border-radius:22px;width:min(460px,95vw);padding:24px;text-align:left}dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}input,select,dialog button{width:100%;padding:12px;border-radius:10px;background:#393b40;border:none;color:white;margin:7px 0 14px}dialog button{width:auto;margin:5px}#save{background:#126bd8}p{color:#ccc;font:14px/1.6 sans-serif}.tile img{width:100%;height:100%;object-fit:cover}
 time{cursor:pointer}#gear[hidden]{display:none}#gear{z-index:2}dialog{max-height:88dvh;overflow:auto}dialog h2{margin-top:0}#sample{vertical-align:middle}nav{grid-auto-rows:auto;row-gap:20px}</style>
 <svg style="position:absolute;width:0;height:0;filter:none"><defs><filter id="cut" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 0 0 0 -0.7"/></filter></defs></svg><div id=wall></div><header><time></time><span id=date></span></header><button id=gear hidden aria-label="관리자 설정">⚙︎</button>
-<button id=leave hidden style="position:absolute;top:4vh;right:4vw;font-size:13px">로그아웃</button><dialog id=login><h2>직원 로그인</h2><p>개별 권한이 필요한 앱은 등록한 구글 계정으로 로그인해 주세요.</p><div id=google></div><p id=msg role=status></p><button onclick="this.parentElement.close()">닫기</button></dialog>
+<button id=leave hidden style="position:absolute;top:4vh;right:4vw;font-size:13px">로그아웃</button><dialog id=login><h2>구글 로그인</h2><p>구글 계정으로 로그인하면 바로 요청을 작성할 수 있어요.</p><div id=google></div><p id=msg role=status></p><button onclick="this.parentElement.close()">닫기</button></dialog>
 <dialog id=settings><h2>런처 설정</h2><select id=pick aria-label="수정할 항목"></select>
 <div id=fields><label>프로그램 이름<input id=titleInput maxlength=32></label><label>연결 주소<input id=link type=url placeholder="https://"></label><label><input type=checkbox id=hide style="width:auto"> 화면에서 숨기기</label></div>
 <label id=permissions hidden>허용할 구글 이메일 (여러 명은 쉼표로 구분)<input id=emails autocomplete=off placeholder="비워두면 관리자만 허용"></label><p id=scope></p><label>이미지 변경<input id=upload type=file accept="image/jpeg,image/png,image/webp"></label><img id=sample width=62 hidden><button id=clearPic>기본 이미지</button>
@@ -48,11 +48,10 @@ time{cursor:pointer}#gear[hidden]{display:none}#gear{z-index:2}dialog{max-height
 </style>
 <button id=mail><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg>요청함<span id=badge></span></button>
 <dialog id=box>
-<div class=line><h2>요청함</h2><button id=members hidden>직원 관리</button><button id=exitBox>닫기</button></div>
+<div class=line><h2>요청함</h2><button id=exitBox>닫기</button></div>
 <div class=tabs><button id=team>전체공개 요청함</button><button class=secret id=secret>김과장에게 전한다</button></div>
 <p id=notice></p><p role=status id=alert></p>
 <div id=feed hidden><div class=line><button id=refresh>새로고침</button><button id=archive>완료 내역</button><button id=compose class=primary>＋ 요청하기</button></div><input type=search id=query placeholder="제목 · 내용 · 작성자 검색" aria-label="요청 검색"><section id=entries></section></div>
-<form id=staffForm hidden><label>요청함을 이용할 구글 이메일<textarea id=staffList rows=6 placeholder="한 줄에 한 명씩 입력"></textarea></label><p>김과장은 기본 포함입니다. 정산서 권한은 바뀌지 않아요.</p><button class=primary>직원 명단 저장</button></form>
 <form id=composeForm hidden>
 <div class=pair><label>유형<select id=category><option>업무 요청</option><option>오류 신고</option><option>기능 개선</option><option>신규 개발</option><option>기타</option></select></label><label>관련 프로그램<select id=target></select></label></div>
 <label>제목<input required maxlength=100 id=subject></label><label>요청 내용<textarea required rows=4 maxlength=3000 id=detail></textarea></label>
@@ -60,7 +59,7 @@ time{cursor:pointer}#gear[hidden]{display:none}#gear{z-index:2}dialog{max-height
 <div class=line><label><input type=checkbox id=urgent> 긴급</label><button id=sendReq class=primary>김과장에게 접수</button></div>
 </form>
 </dialog>
-<nav></nav><main><button id=logo aria-label="직원 로그인"></button></main><footer></footer>
+<nav></nav><main><button id=logo aria-label="구글 로그인"></button></main><footer></footer>
 
 <script>
 const $=s=>document.querySelector(s),names='행사장 발주서|미출고 관리|원청 발주|입출고 전표|재고표|자료 관리|통합 CS|이지어드민|CJ 기업고객|네이버웍스|웍스 드라이브|카카오톡|회사 로고|배경화면'.split('|'),
@@ -96,7 +95,7 @@ function label(k){return config[k]?.name||(names[k]||'새 프로그램')}
 async function sync(credential=''){
  const seq=++epoch
  const r=await fetch(api+(credential?'/session':'/config'),{cache:'no-store',headers:credential?{Authorization:'Bearer '+credential}:{}})
- if(!r.ok)throw Error(r.status===403?'허용된 구글 계정인지 확인해 주세요.':'설정을 불러오지 못했어요.')
+ if(!r.ok)throw Error(r.status===403?'구글 로그인에 실패했어요. 다시 로그인해 주세요.':'설정을 불러오지 못했어요.')
  const body=await r.json()
  if(seq!==epoch)return
  if(credential){
@@ -181,15 +180,15 @@ async function change(reset){
  }catch(e){$('#info').textContent=e.message}finally{$('#save').disabled=$('#reset').disabled=pick.disabled=false}
 }
 $('#save').onclick=()=>change(false);$('#reset').onclick=()=>change(true)
-const box=$('#box'),feed=$('#feed'),staffForm=$('#staffForm'),composeForm=$('#composeForm')
+const box=$('#box'),feed=$('#feed'),composeForm=$('#composeForm')
 let pendingMail=false,channel='team',mailData=null,archived=false,requestSeq=0
-function clearMail(){requestSeq++;mailData=null;$('#entries').replaceChildren();staffForm.reset();composeForm.reset();$('#query').value='';$('#alert').textContent='';$('#members').hidden=true;feed.hidden=staffForm.hidden=composeForm.hidden=true}
+function clearMail(){requestSeq++;mailData=null;$('#entries').replaceChildren();composeForm.reset();$('#query').value='';$('#alert').textContent='';feed.hidden=composeForm.hidden=true}
 function mailLogout(){pendingMail=false;box.close();clearMail();$('#badge').textContent=''}
 async function mailAPI(payload,query=''){
  const saved=token
  if(!saved)throw Error('로그인이 필요해요.')
  const r=await fetch(api+'/requests'+query,{cache:'no-store',method:payload?'POST':'GET',headers:{Authorization:'Bearer '+saved,...payload?{'Content-Type':'application/json'}:{}},body:payload?JSON.stringify(payload):undefined})
- if(!r.ok)throw Error(r.status===403?'요청함 이용 권한이 없어요. 김과장에게 계정 등록을 요청해 주세요.':r.status===409?'다른 요청이 먼저 저장됐어요. 새로고침 후 다시 시도해 주세요.':'요청을 처리하지 못했어요. 입력값과 연결을 확인해 주세요.')
+ if(!r.ok)throw Error(r.status===403?'구글 계정으로 다시 로그인해 주세요.':r.status===409?'다른 요청이 먼저 저장됐어요. 새로고침 후 다시 시도해 주세요.':'요청을 처리하지 못했어요. 입력값과 연결을 확인해 주세요.')
  const d=await r.json();if(saved!==token)throw Error('다시 로그인해 주세요.');return d
 }
 function badge(n){$('#badge').textContent=isAdmin&&n?String(n):''}
@@ -198,15 +197,15 @@ setInterval(countMail,90000)
 function mailError(e){$('#alert').textContent=e.message;box.scrollTop=0}
 function selectBox(key){
  channel=key;archived=false;$('#query').value='';$('#team').classList.toggle('active',key==='team');$('#secret').classList.toggle('active',key==='private')
- $('#notice').textContent=key==='team'?'등록된 직원 모두가 작성자 이메일과 내용을 볼 수 있어요.':'작성자와 김과장만 내용과 첨부 이미지를 볼 수 있어요.'
- $('#alert').textContent='';staffForm.hidden=composeForm.hidden=true;feed.hidden=!mailData;composeForm.reset();renderRows()
+ $('#notice').textContent=key==='team'?'구글로 로그인한 누구나 글과 첨부 이미지를 볼 수 있어요. 민감한 내용은 ‘김과장에게 전한다’로 보내 주세요.':'작성자와 김과장만 내용과 첨부 이미지를 볼 수 있어요.'
+ $('#alert').textContent='';composeForm.hidden=true;feed.hidden=!mailData;composeForm.reset();renderRows()
 }
 async function openMail(note=''){
  if(!box.open)box.showModal()
  const seq=++requestSeq
  $('#alert').textContent='불러오는 중…'
  try{const d=await mailAPI();if(seq!==requestSeq||!box.open)return
- mailData=d;badge(d.count);$('#members').hidden=!d.admin;selectBox(channel);$('#alert').textContent=note
+ mailData=d;badge(d.count);selectBox(channel);$('#alert').textContent=note
  }catch(e){if(seq===requestSeq){clearMail();mailError(e)}}
 }
 function afterLogin(){countMail();if(pendingMail){pendingMail=false;openMail()}}
@@ -215,21 +214,19 @@ login.addEventListener('close',()=>{pendingMail=false})
 box.onclose=clearMail;$('#exitBox').onclick=()=>box.close()
 $('#team').onclick=()=>selectBox('team');$('#secret').onclick=()=>selectBox('private')
 $('#refresh').onclick=()=>openMail()
-$('#members').onclick=()=>{if(!mailData?.admin)return;feed.hidden=composeForm.hidden=true;staffForm.hidden=false;$('#staffList').value=mailData.members.join('\n');$('#notice').textContent='요청함 직원 관리 · 두 요청함 공통';$('#alert').textContent=''}
 async function submitMail(btn,data,note){
  btn.disabled=true;try{await mailAPI(data);if(box.open)await openMail(note)}catch(e){mailError(e)}finally{btn.disabled=false}
 }
-staffForm.onsubmit=e=>{e.preventDefault();submitMail(e.submitter,{op:'staff',members:$('#staffList').value.toLowerCase().split(/[,;\s]+/).filter(Boolean)},'직원 명단을 저장했어요.')}
 $('#compose').onclick=()=>{
  feed.hidden=true;composeForm.hidden=false;$('#alert').textContent=''
  const target=$('#target');target.replaceChildren(new Option('일반 업무'))
  for(let k=0;k<34;k++)if(k!==5&&k!==12&&k!==13&&!config[k]?.hidden&&(k<12||config[k]))target.add(new Option(label(k)))
- $('#sendReq').textContent=channel==='team'?'직원 전체에 공개 접수':'김과장에게만 접수'
+ $('#sendReq').textContent=channel==='team'?'전체 공개로 접수':'김과장에게만 접수'
 }
 composeForm.onsubmit=async e=>{
  e.preventDefault();const f=$('#photo').files[0],btn=e.submitter,seq=requestSeq
  if(f&&(f.size>1048576||!['image/jpeg','image/png','image/webp'].includes(f.type)))return mailError(Error('PNG, JPG, WEBP 이미지를 1MB 이하로 선택해 주세요.'))
- const data={op:'new',box:channel,title:$('#subject').value.trim(),body:$('#detail').value.trim(),category:$('#category').value,app:$('#target').value,urgent:$('#urgent').checked}
+ const data={op:'new',audience:'google',box:channel,title:$('#subject').value.trim(),body:$('#detail').value.trim(),category:$('#category').value,app:$('#target').value,urgent:$('#urgent').checked}
  if(!data.title||!data.body)return mailError(Error('제목과 내용을 입력해 주세요.'))
  btn.disabled=true
  try{if(f)data.photo=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('이미지를 불러오지 못했어요.'));r.readAsDataURL(f)})
