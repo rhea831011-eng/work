@@ -42,6 +42,24 @@ time{cursor:pointer}#gear[hidden]{display:none}#gear{z-index:2}dialog{max-height
 <div id=fields><label>프로그램 이름<input id=titleInput maxlength=32></label><label>연결 주소<input id=link type=url placeholder="https://"></label><label><input type=checkbox id=hide style="width:auto"> 화면에서 숨기기</label></div>
 <label id=permissions hidden>허용할 구글 이메일 (여러 명은 쉼표로 구분)<input id=emails autocomplete=off placeholder="비워두면 관리자만 허용"></label><p id=scope></p><label>이미지 변경<input id=upload type=file accept="image/jpeg,image/png,image/webp"></label><img id=sample width=62 hidden><button id=clearPic>기본 이미지</button>
 <p id=info role=status></p><button id=save>저장</button><button id=reset>초기화</button><button id=close>닫기</button><button id=logout>로그아웃</button></dialog>
+<style>
+#mail{position:absolute;top:max(3.3vh,24px);right:calc(5vw + 68px);border:1px solid #ffffff45;border-radius:30px;padding:9px 14px;font-size:14px;background:#18191b70;display:flex;align-items:center;gap:6px}#mail svg{width:18px}#badge:not(:empty){background:#ec5252;border-radius:14px;padding:2px 6px}#box{width:min(600px,96vw);padding:20px;font-size:14px}#box [hidden]{display:none!important}#box h2{margin:0;font-size:20px}#box p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}#box button{margin:0;padding:10px;font-size:13px}#box .line{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}#box .tabs{display:grid;grid-template-columns:1fr 1.25fr;gap:6px}#box .tabs button{padding:13px 2px}#box .active,#box .primary{background:#2369c7}#box .active.secret{background:#824683}#box textarea{width:100%;padding:10px;background:#38393d;color:white;resize:vertical;border:0;border-radius:10px;margin:7px 0 14px;font:inherit;line-height:1.6}#box summary{cursor:pointer;overflow-wrap:anywhere;line-height:1.7}#box details{border-top:1px solid #ffffff25;padding:13px 0}#box strong{color:#aaccff}#box img{max-width:100%}#box form{padding-top:10px}#box input[type=checkbox]{width:auto}#box input,#box select{font-size:14px}#box #alert{color:#ffc982}#box .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}#box .pair>*{min-width:0}#box .pair select{max-width:100%}
+@media(max-width:520px){#mail{font-size:12px;padding:8px 10px;top:29px}#box{padding:15px}#box h2{font-size:18px}}
+</style>
+<button id=mail><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg>요청함<span id=badge></span></button>
+<dialog id=box>
+<div class=line><h2>요청함</h2><button id=members hidden>직원 관리</button><button id=exitBox>닫기</button></div>
+<div class=tabs><button id=team>전체공개 요청함</button><button class=secret id=secret>김과장에게 전한다</button></div>
+<p id=notice></p><p role=status id=alert></p>
+<div id=feed hidden><div class=line><button id=refresh>새로고침</button><button id=archive>완료 내역</button><button id=compose class=primary>＋ 요청하기</button></div><input type=search id=query placeholder="제목 · 내용 · 작성자 검색" aria-label="요청 검색"><section id=entries></section></div>
+<form id=staffForm hidden><label>요청함을 이용할 구글 이메일<textarea id=staffList rows=6 placeholder="한 줄에 한 명씩 입력"></textarea></label><p>김과장은 기본 포함입니다. 정산서 권한은 바뀌지 않아요.</p><button class=primary>직원 명단 저장</button></form>
+<form id=composeForm hidden>
+<div class=pair><label>유형<select id=category><option>업무 요청</option><option>오류 신고</option><option>기능 개선</option><option>신규 개발</option><option>기타</option></select></label><label>관련 프로그램<select id=target></select></label></div>
+<label>제목<input required maxlength=100 id=subject></label><label>요청 내용<textarea required rows=4 maxlength=3000 id=detail></textarea></label>
+<label>이미지 한 장 (선택 · 1MB 이하)<input type=file id=photo accept="image/png,image/jpeg,image/webp"></label>
+<div class=line><label><input type=checkbox id=urgent> 긴급</label><button id=sendReq class=primary>김과장에게 접수</button></div>
+</form>
+</dialog>
 <nav></nav><main><button id=logo aria-label="직원 로그인"></button></main><footer></footer>
 
 <script>
@@ -87,9 +105,9 @@ async function sync(credential=''){
  token=credential;clearTimeout(expiry);expiry=setTimeout(signout,until-Date.now())
  sessionStorage.setItem('ds.auth',token);isAdmin=body.admin===true;gear.hidden=!isAdmin;$('#leave').hidden=isAdmin;login.close()
  }
- config=body.config;version=body.version;draw()
+ config=body.config;version=body.version;draw();if(credential)afterLogin()
 }
-function signout(){
+function signout(){mailLogout();
  ++epoch;token='';clearTimeout(expiry);sessionStorage.removeItem('ds.auth');gear.hidden=true;isAdmin=false;$('#leave').hidden=true;$('#emails').value=''
  panel.close();panel.querySelectorAll('input').forEach(el=>el.value='');pick.replaceChildren();$('#sample').removeAttribute('src');img=''
  delete config[5];delete config[6];draw();sync().catch(()=>{})
@@ -163,6 +181,86 @@ async function change(reset){
  }catch(e){$('#info').textContent=e.message}finally{$('#save').disabled=$('#reset').disabled=pick.disabled=false}
 }
 $('#save').onclick=()=>change(false);$('#reset').onclick=()=>change(true)
+const box=$('#box'),feed=$('#feed'),staffForm=$('#staffForm'),composeForm=$('#composeForm')
+let pendingMail=false,channel='team',mailData=null,archived=false,requestSeq=0
+function clearMail(){requestSeq++;mailData=null;$('#entries').replaceChildren();staffForm.reset();composeForm.reset();$('#query').value='';$('#alert').textContent='';$('#members').hidden=true;feed.hidden=staffForm.hidden=composeForm.hidden=true}
+function mailLogout(){pendingMail=false;box.close();clearMail();$('#badge').textContent=''}
+async function mailAPI(payload,query=''){
+ const saved=token
+ if(!saved)throw Error('로그인이 필요해요.')
+ const r=await fetch(api+'/requests'+query,{cache:'no-store',method:payload?'POST':'GET',headers:{Authorization:'Bearer '+saved,...payload?{'Content-Type':'application/json'}:{}},body:payload?JSON.stringify(payload):undefined})
+ if(!r.ok)throw Error(r.status===403?'요청함 이용 권한이 없어요. 김과장에게 계정 등록을 요청해 주세요.':r.status===409?'다른 요청이 먼저 저장됐어요. 새로고침 후 다시 시도해 주세요.':'요청을 처리하지 못했어요. 입력값과 연결을 확인해 주세요.')
+ const d=await r.json();if(saved!==token)throw Error('다시 로그인해 주세요.');return d
+}
+function badge(n){$('#badge').textContent=isAdmin&&n?String(n):''}
+function countMail(){if(isAdmin&&!document.hidden)mailAPI(null,'?count=1').then(d=>badge(d.count)).catch(()=>badge(0))}
+setInterval(countMail,90000)
+function mailError(e){$('#alert').textContent=e.message;box.scrollTop=0}
+function selectBox(key){
+ channel=key;archived=false;$('#query').value='';$('#team').classList.toggle('active',key==='team');$('#secret').classList.toggle('active',key==='private')
+ $('#notice').textContent=key==='team'?'등록된 직원 모두가 작성자 이메일과 내용을 볼 수 있어요.':'작성자와 김과장만 내용과 첨부 이미지를 볼 수 있어요.'
+ $('#alert').textContent='';staffForm.hidden=composeForm.hidden=true;feed.hidden=!mailData;composeForm.reset();renderRows()
+}
+async function openMail(note=''){
+ if(!box.open)box.showModal()
+ const seq=++requestSeq
+ $('#alert').textContent='불러오는 중…'
+ try{const d=await mailAPI();if(seq!==requestSeq||!box.open)return
+ mailData=d;badge(d.count);$('#members').hidden=!d.admin;selectBox(channel);$('#alert').textContent=note
+ }catch(e){if(seq===requestSeq){clearMail();mailError(e)}}
+}
+function afterLogin(){countMail();if(pendingMail){pendingMail=false;openMail()}}
+$('#mail').onclick=()=>{channel='team';selectBox(channel);if(token)openMail();else{pendingMail=true;ask()}}
+login.addEventListener('close',()=>{pendingMail=false})
+box.onclose=clearMail;$('#exitBox').onclick=()=>box.close()
+$('#team').onclick=()=>selectBox('team');$('#secret').onclick=()=>selectBox('private')
+$('#refresh').onclick=()=>openMail()
+$('#members').onclick=()=>{if(!mailData?.admin)return;feed.hidden=composeForm.hidden=true;staffForm.hidden=false;$('#staffList').value=mailData.members.join('\n');$('#notice').textContent='요청함 직원 관리 · 두 요청함 공통';$('#alert').textContent=''}
+async function submitMail(btn,data,note){
+ btn.disabled=true;try{await mailAPI(data);if(box.open)await openMail(note)}catch(e){mailError(e)}finally{btn.disabled=false}
+}
+staffForm.onsubmit=e=>{e.preventDefault();submitMail(e.submitter,{op:'staff',members:$('#staffList').value.toLowerCase().split(/[,;\s]+/).filter(Boolean)},'직원 명단을 저장했어요.')}
+$('#compose').onclick=()=>{
+ feed.hidden=true;composeForm.hidden=false;$('#alert').textContent=''
+ const target=$('#target');target.replaceChildren(new Option('일반 업무'))
+ for(let k=0;k<34;k++)if(k!==5&&k!==12&&k!==13&&!config[k]?.hidden&&(k<12||config[k]))target.add(new Option(label(k)))
+ $('#sendReq').textContent=channel==='team'?'직원 전체에 공개 접수':'김과장에게만 접수'
+}
+composeForm.onsubmit=async e=>{
+ e.preventDefault();const f=$('#photo').files[0],btn=e.submitter,seq=requestSeq
+ if(f&&(f.size>1048576||!['image/jpeg','image/png','image/webp'].includes(f.type)))return mailError(Error('PNG, JPG, WEBP 이미지를 1MB 이하로 선택해 주세요.'))
+ const data={op:'new',box:channel,title:$('#subject').value.trim(),body:$('#detail').value.trim(),category:$('#category').value,app:$('#target').value,urgent:$('#urgent').checked}
+ if(!data.title||!data.body)return mailError(Error('제목과 내용을 입력해 주세요.'))
+ btn.disabled=true
+ try{if(f)data.photo=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('이미지를 불러오지 못했어요.'));r.readAsDataURL(f)})
+ if(seq===requestSeq&&box.open&&data.box===channel)await submitMail(btn,data,'김과장에게 접수됐어요.')
+ }catch(err){mailError(err)}finally{btn.disabled=false}
+}
+const fmt=d=>new Date(d).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'})
+function node(parent,tag,text){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+function renderRows(){
+ const area=$('#entries');area.replaceChildren();if(!mailData)return
+ $('#archive').textContent=archived?'진행 내역':'완료 내역'
+ const q=$('#query').value.trim().toLowerCase()
+ const items=mailData.rows.filter(t=>t.box===channel&&['완료','반려'].includes(t.state)===archived&&[t.title,t.writer,t.body,t.app,t.reply].join(' ').toLowerCase().includes(q))
+ if(!items.length)node(area,'p',q?'검색 결과가 없어요.':'아직 요청이 없어요.')
+ for(const t of items){
+ const card=node(area,'details',''),title=node(card,'summary','')
+ node(title,'strong',(t.urgent?'긴급 · ':'')+t.state+'　');node(title,'span',t.title)
+ node(title,'p',t.writer+' · '+fmt(t.created))
+ node(card,'p',t.category+' · '+t.app);node(card,'p',t.body)
+ if(t.photo){const btn=node(card,'button','첨부 이미지 보기');btn.onclick=async()=>{try{const d=await mailAPI(null,'?image='+encodeURIComponent(t.id));const im=document.createElement('img');im.src=d.src;im.alt='첨부 이미지';btn.replaceWith(im)}catch(e){mailError(e)}}}
+ if(t.updated)node(card,'p','김과장 · '+fmt(t.updated)+'\n'+(t.reply||t.state))
+ if(mailData.admin){
+ const sel=node(card,'select','');sel.setAttribute('aria-label','처리 상태')
+ for(const v of ['접수','확인','작업 중','완료','보류','반려'])sel.add(new Option(v,v,false,t.state===v))
+ const reply=node(card,'textarea','');reply.value=t.reply||'';reply.placeholder='김과장 답변';reply.maxLength=3000
+ const btn=node(card,'button','처리 내용 저장');btn.className='primary';btn.onclick=()=>submitMail(btn,{op:'reply',id:t.id,version:t.updated||t.created,state:sel.value,reply:reply.value},'처리 내용을 저장했어요.')
+ }
+ }
+}
+$('#query').oninput=renderRows;$('#archive').onclick=()=>{archived=!archived;renderRows()}
+
 draw()
 sync(sessionStorage.getItem('ds.auth')||'').catch(()=>{if(sessionStorage.getItem('ds.auth'))signout()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isAdmin&&!login.open)sync(token).catch(()=>{if(token)signout()})})
