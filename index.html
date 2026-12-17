@@ -74,6 +74,24 @@ time{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;letter-spaci
 <div class=actions><button id=locate>현재 위치</button><button id=weatherClose>닫기</button></div>
 <p style="font-size:11px;color:#aaa">위치 조회 시 대략적인 좌표가 날씨 제공처로 전달돼요.<br>Weather data by <a href="https://wttr.in" target="_blank" rel="noopener">wttr.in</a></p>
 </dialog>
+<style>
+#vault{width:min(580px,95vw);padding:24px;background:linear-gradient(145deg,#30292f,#222326 60%);font-size:16px;box-shadow:0 20px 80px #0009}#vault [hidden]{display:none!important}#vault h2{font-size:21px;margin:0;color:#f2d7dc}#vault p{font:inherit;font-size:14px;line-height:1.65}#vault .vline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#vault button{font-size:14px;margin:0;padding:10px 14px;border:1px solid #ffffff10}#vault .vprimary{background:#9b596b;color:#fff}#vault .vsub{color:#bfb2b7;font-size:14px}#vaultStatus{color:#f2bfcb;min-height:1.5em}#vault input,#vault textarea{font:inherit;font-size:16px;width:100%;background:#ffffff09;border:1px solid #ffffff20;color:#fff;border-radius:10px;padding:12px;margin:7px 0 16px}#vault textarea{resize:vertical;line-height:1.6}#vault input:focus,#vault textarea:focus{outline:2px solid #be8394;outline-offset:2px}#vault input[type=checkbox]{width:auto;margin:0 7px 0 0}#vault .vcard{border:1px solid #ffffff1b;background:#ffffff04;border-radius:15px;padding:16px;margin:12px 0;overflow-wrap:anywhere}#vault summary{cursor:pointer;font-weight:600;line-height:1.6;color:#f1dce2}#vault .vvalue{font-family:ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap;flex:1;min-width:0;color:#fff}#vault .vsecret{letter-spacing:2px}#vault .vnote{white-space:pre-wrap;border-top:1px solid #ffffff18;padding-top:14px}#vault .vaccount{padding:12px 0;gap:8px}#vault .vaccount button{padding:8px 10px}#vault a{color:#eeb4c6}#vault .vmeta{font-size:12px;color:#b2a6ac;margin:16px 0 12px}#vault .vtools{justify-content:flex-end}#vaultForm label{display:block;font-size:14px}#vaultForm .vcheck{margin-bottom:18px}#vaultForm .vline{margin:16px 0 0}#vaultSearch{margin-bottom:4px!important}#vaultLauncher .tile{position:relative;background:#42343d}#vaultLauncher .vnew{position:absolute;right:2px;top:2px;font:600 9px Arial;letter-spacing:0;background:#e8bbca;color:#35242d;padding:3px 4px;border-radius:8px;box-shadow:0 1px 5px #0004;text-shadow:none}#vaultLauncher .vnew[hidden]{display:none}#vaultLauncher img{width:100%;height:100%;object-fit:cover}@media(max-width:520px){#vault{padding:18px}#vault h2{font-size:19px}#vault .vcard{padding:13px}}
+</style>
+<dialog id=vault aria-labelledby=vaultTitle>
+<div class=vline><h2 id=vaultTitle>차·과장 업무공유</h2><button id=vaultClose type=button>닫기</button></div>
+<p class=vsub>우리 둘의 계정 정보와 업무 인계 메모</p><p id=vaultStatus role=status aria-live=polite></p>
+<section id=vaultList><div class=vline><button id=vaultRefresh type=button>새로고침</button><button id=vaultAdd type=button class=vprimary>＋ 새 메모</button></div><input id=vaultSearch type=search placeholder="사이트 · 아이디 · 메모 검색" aria-label="공유 메모 검색" autocomplete=off><div id=vaultRows></div></section>
+<form id=vaultForm hidden autocomplete=off>
+<label>사이트 또는 업무 이름<input id=vTitle required maxlength=100 autocomplete=off placeholder="예: 거래처 주문 계정"></label>
+<label>접속 주소 · 선택<input id=vUrl type=url maxlength=2500 placeholder="https://" autocomplete=off></label>
+<label>공유 아이디 · 선택<input id=vUser maxlength=500 autocomplete=off spellcheck=false></label>
+<label>비밀번호 · 선택<input id=vPassword type=password maxlength=2000 autocomplete=new-password spellcheck=false></label><p id=vPasswordHint class=vsub></p>
+<label class=vcheck><input type=checkbox id=vClearPassword>저장된 비밀번호 삭제</label>
+<label>업무 인계 메모<textarea id=vNote rows=5 maxlength=12000 placeholder="대신 처리할 일, 진행 상황, 주의사항을 적어 주세요."></textarea></label>
+<div class=vline><button id=vaultCancel type=button>취소</button><button id=vaultSave class=vprimary>저장</button></div>
+</form><p class=vsub style="margin-bottom:0">두 계정만 열람 · 비밀번호 암호화 저장<br>5분 동안 사용하지 않으면 공유함이 닫혀요.</p>
+</dialog>
+
 <nav></nav><main><div id=logo aria-label="DOUBLE SQUAD"></div></main><footer></footer>
 
 <script>
@@ -101,7 +119,7 @@ if(!b.disabled)b.onclick=async()=>{
  const w=window.open('about:blank','_blank');if(w)w.opener=null
  try{await sync(token);const dest=config[k]?.url;if(!token||!dest)throw Error();if(w)w.location.replace(dest);else location.assign(dest)}
  catch{w?.close();signout();alert('로그인과 접근 권한을 확인해 주세요.')}
- };$(k<7||k>=14?'nav':'footer').append(b)}}
+ };$(k<7||k>=14?'nav':'footer').append(b)}drawVaultIcon()}
 const api='https://dsworks-settings-831.rhea831011.chatgpt.site', client='26843205774-8a3khkdu8s2c34r7o3t40u6fk09q6ej1.apps.googleusercontent.com'
 let token='',version='',epoch=0,expiry,loading=false,editor=0
 const login=$('#login'),panel=$('#settings'),gear=$('#gear'),pick=$('#pick')
@@ -119,9 +137,9 @@ async function sync(credential=''){
  token=credential;clearTimeout(expiry);expiry=setTimeout(signout,until-Date.now())
  sessionStorage.setItem('ds.auth',token);isAdmin=body.admin===true;gear.hidden=false;$('#leave').hidden=isAdmin;login.close()
  }
- config=body.config;version=body.version;draw();if(credential)afterLogin()
+ canVault=!!credential&&body.vaultAllowed===true;config=body.config;version=body.version;draw();if(credential)afterLogin()
 }
-function signout(){mailLogout();
+function signout(){vaultLogout();mailLogout();
  ++epoch;token='';clearTimeout(expiry);sessionStorage.removeItem('ds.auth');gear.hidden=false;isAdmin=false;$('#leave').hidden=true;$('#emails').value=''
  panel.close();panel.querySelectorAll('input').forEach(el=>el.value='');pick.replaceChildren();$('#sample').removeAttribute('src');img=''
  delete config[5];delete config[34];delete config[6];draw();sync().catch(()=>{})
@@ -148,15 +166,15 @@ function ask(){
 function paint(){ $('#sample').hidden=!img;if(img)$('#sample').src=img;else $('#sample').removeAttribute('src') }
 function edit(k){
  editor++;i=k;pick.replaceChildren()
- for(let j=0;j<35;j++)if(j<14||config[j])pick.add(new Option(label(j),j))
+ for(let j=0;j<36;j++)if(j<14||j===35||config[j])pick.add(new Option(label(j),j))
  const free=Array.from({length:20},(_,x)=>14+x).find(j=>!config[j])
  if(free)pick.add(new Option('＋ 프로그램 추가',free))
- pick.value=String(k);$('#fields').hidden=k===12||k===13
+ pick.value=String(k);$('#fields').hidden=k===12||k===13||k===35
  $('#titleInput').value=k>=14&&!config[k]?'':label(k);$('#link').value=config[k]?.url||urls[k]||''
  $('#hide').checked=!!config[k]?.hidden;$('#upload').value='';img=config[k]?.img||'';paint()
  $('#permissions').hidden=k!==5;$('#emails').value=(config[k]?.allow||[]).join(', ')
  $('#titleInput').readOnly=k===6;$('#hide').disabled=k===6;if(k===6)$('#hide').checked=false
- $('#scope').textContent=k===34?'접근 권한은 정산서 허용 계정과 동일하게 적용돼요.':privateSlot(k)?'관리자와 지정한 계정만 연결 주소를 볼 수 있어요.':'저장하면 공개 런처에 반영돼요. 비공개 주소는 입력하지 마세요.'
+ $('#scope').textContent=k===35?'공유함 아이콘 이미지만 변경해요. 공유 내용과 접근 권한은 별도로 보호돼요.':k===34?'접근 권한은 정산서 허용 계정과 동일하게 적용돼요.':privateSlot(k)?'관리자와 지정한 계정만 연결 주소를 볼 수 있어요.':'저장하면 공개 런처에 반영돼요. 비공개 주소는 입력하지 마세요.'
  $('#reset').textContent=k>=14&&k!==34?'삭제':'초기화';$('#info').textContent=''
 }
 $('#leave').onclick=signout;gear.onclick=()=>{if(isAdmin){edit(0);panel.showModal()}else{if(token)signout();ask()}}
@@ -172,7 +190,7 @@ async function change(reset){
  if(!isAdmin)return
  const next={...config},k=i,u=$('#link').value.trim(),name=$('#titleInput').value.trim()
  if(reset){if(!confirm('이 항목을 '+(k>=14&&k!==34?'삭제':'초기화')+'할까요?'))return;delete next[k]}
- else if(k===12||k===13)next[k]={img}
+ else if(k===12||k===13||k===35)next[k]={img}
  else{
  if(!name||(!u&&k>=14)){ $('#info').textContent='이름과 연결 주소를 확인해 주세요.';return }
  if(u){try{if(new URL(u).protocol!=='https:')throw Error()}catch{$('#info').textContent='https:// 주소를 입력해 주세요.';return}}
@@ -223,7 +241,7 @@ async function openMail(note=''){
  mailData=d;badge(d.count);selectBox(channel);$('#alert').textContent=note
  }catch(e){if(seq===requestSeq){clearMail();mailError(e)}}
 }
-function afterLogin(){countMail();if(pendingMail){pendingMail=false;openMail()}}
+function afterLogin(){vaultCheck();countMail();if(pendingMail){pendingMail=false;openMail()}}
 $('#mail').onclick=()=>{channel='team';selectBox(channel);if(token)openMail();else{pendingMail=true;ask()}}
 login.addEventListener('close',()=>{pendingMail=false})
 box.onclose=clearMail;$('#exitBox').onclick=()=>box.close()
@@ -272,6 +290,97 @@ function renderRows(){
  }
 }
 $('#query').oninput=renderRows;$('#archive').onclick=()=>{archived=!archived;renderRows()}
+
+// Passwords are fetched only for explicit reveal/copy, never persisted in browser storage.
+let canVault=false,vaultNew=false,vaultData=null,vaultSeq=0,vaultEditing='',vaultIdle
+const vault=$('#vault'),vaultForm=$('#vaultForm'),vaultMasks=new Set()
+names[35]='차·과장 공유함'
+const lipstickIcon='data:image/webp;base64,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'
+function drawVaultIcon(){
+ if(!canVault||!token)return
+ const b=document.createElement('button');b.id='vaultLauncher';b.className='app';b.setAttribute('aria-label','차·과장 공유함')
+ const tile=node(b,'span','');tile.className='tile';const img=node(tile,'img','');img.src=config[35]?.img||lipstickIcon;img.alt='로즈빛 립스틱'
+ const badge=node(tile,'span','NEW');badge.className='vnew';badge.hidden=!vaultNew
+ node(b,'span','차·과장 공유함').className='caption';b.onclick=openVault;$('nav').append(b)
+}
+function setVaultNew(value){vaultNew=!!value;const el=$('#vaultLauncher .vnew');if(el)el.hidden=!vaultNew}
+function vaultMaskAll(){for(const fn of [...vaultMasks])fn()}
+function vaultClear(){vaultSeq++;clearTimeout(vaultIdle);vaultMaskAll();vaultData=null;vaultEditing='';vaultForm.reset();vaultForm.hidden=true;$('#vaultList').hidden=false;$('#vaultRows').replaceChildren();$('#vaultSearch').value='';$('#vaultStatus').textContent=''}
+function vaultLogout(){canVault=false;setVaultNew(false);vault.close();vaultClear()}
+function vaultTouch(){clearTimeout(vaultIdle);if(vault.open)vaultIdle=setTimeout(()=>vault.close(),5*60000)}
+vault.addEventListener('pointerdown',vaultTouch);vault.addEventListener('keydown',vaultTouch)
+vault.onclose=vaultClear;$('#vaultClose').onclick=()=>vault.close()
+async function vaultCall(payload,query=''){
+ const saved=token;if(!saved||!canVault)throw Error('로그인과 공유함 권한을 확인해 주세요.')
+ const r=await fetch(api+'/vault'+query,{cache:'no-store',method:payload?'POST':'GET',headers:{Authorization:'Bearer '+saved,...payload?{'Content-Type':'application/json'}:{}},body:payload?JSON.stringify(payload):undefined})
+ if(saved!==token||!canVault)throw Error('다시 로그인해 주세요.')
+ if(r.status===403){vaultLogout();draw();throw Error('공유함 접근 권한을 확인해 주세요.')}
+ if(!r.ok)throw Error(r.status===409?'상대방이 먼저 수정했어요. 입력한 내용을 확인한 뒤 새로고침해 주세요.':'처리하지 못했어요. 잠시 후 다시 시도해 주세요.')
+ const data=await r.json();if(saved!==token||!canVault)throw Error('다시 로그인해 주세요.');return data
+}
+async function vaultCheck(){if(canVault&&token&&!document.hidden){try{setVaultNew((await vaultCall(null,'?meta=1')).hasNew)}catch{}}}
+async function openVault(){
+ if(!canVault||!token)return
+ vaultClear();vault.showModal();vaultTouch();await loadVault()
+}
+async function loadVault(){
+ const seq=++vaultSeq;vaultMaskAll();$('#vaultStatus').textContent='공유함을 여는 중…'
+ try{
+  const d=await vaultCall();if(seq!==vaultSeq||!vault.open)return
+  vaultData=d;vaultForm.reset();vaultForm.hidden=true;$('#vaultList').hidden=false;renderVault();$('#vaultStatus').textContent=''
+  // Mark only this exact fetched revision as seen; concurrent edits remain NEW.
+  try{await vaultCall({op:'seen',version:d.version});if(seq===vaultSeq&&vault.open)setVaultNew(false)}catch{}
+ }catch(e){if(seq===vaultSeq&&vault.open)$('#vaultStatus').textContent=e.message}
+}
+function vaultEdit(row){
+ vaultMaskAll();vaultEditing=row?.id||'';vaultForm.reset();$('#vPassword').disabled=false;$('#vTitle').value=row?.title||'';$('#vUrl').value=row?.url||'';$('#vUser').value=row?.username||'';$('#vNote').value=row?.note||''
+ $('#vPasswordHint').textContent=row?.hasPassword?'비워두면 기존 비밀번호를 유지해요. 변경할 때만 새로 입력하세요.':'비밀번호 없이 업무 메모만 저장해도 돼요.'
+ $('#vClearPassword').parentElement.hidden=!row?.hasPassword;$('#vaultList').hidden=true;vaultForm.hidden=false;$('#vaultStatus').textContent='';$('#vTitle').focus();vaultTouch()
+}
+async function revealVault(row,button,output,copy){
+ const seq=vaultSeq;button.disabled=true
+ try{
+  const data=await vaultCall({op:'reveal',id:row.id});if(seq!==vaultSeq||!vault.open||!token||document.hidden)return
+  if(copy){await navigator.clipboard.writeText(data.password);if(seq===vaultSeq&&vault.open)$('#vaultStatus').textContent='비밀번호를 복사했어요.'}
+  else{
+   output.textContent=data.password;output.classList.remove('vsecret');button.textContent='숨기기';button.setAttribute('aria-label',row.title+' 비밀번호 숨기기');let timer
+   const mask=()=>{clearTimeout(timer);output.textContent='••••••••';output.classList.add('vsecret');button.textContent='보기';button.setAttribute('aria-label',row.title+' 비밀번호 보기');button.onclick=()=>revealVault(row,button,output,false);vaultMasks.delete(mask)}
+   button.onclick=mask;vaultMasks.add(mask);timer=setTimeout(mask,20000)
+  }
+  data.password=''
+ }catch(e){if(seq===vaultSeq&&vault.open)$('#vaultStatus').textContent=copy&&!navigator.clipboard?'이 브라우저에서는 복사를 지원하지 않아요. 보기 버튼을 이용해 주세요.':e.message}
+ finally{button.disabled=false}
+}
+function renderVault(){
+ vaultMaskAll();const area=$('#vaultRows');area.replaceChildren();if(!vaultData)return
+ const q=$('#vaultSearch').value.trim().toLowerCase(),rows=vaultData.rows.filter(t=>[t.title,t.username,t.note].join(' ').toLowerCase().includes(q))
+ if(!rows.length)node(area,'p',q?'검색 결과가 없어요.':'첫 공유 메모를 남겨 보세요.')
+ for(const row of rows){
+  const card=node(area,'details','');card.className='vcard';node(card,'summary',row.title)
+  card.addEventListener('toggle',()=>{if(!card.open)vaultMaskAll()})
+  if(row.url){const p=node(card,'p','');const a=node(p,'a','사이트 열기');a.href=row.url;a.target='_blank';a.rel='noopener noreferrer'}
+  if(row.username){const line=node(card,'div','');line.className='vline vaccount';node(line,'span',row.username).className='vvalue';const copy=node(line,'button','아이디 복사');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(row.username);$('#vaultStatus').textContent='아이디를 복사했어요.'}catch{$('#vaultStatus').textContent='아이디를 직접 선택해 복사해 주세요.'}}}
+  if(row.hasPassword){const line=node(card,'div','');line.className='vline vaccount';const output=node(line,'span','••••••••');output.className='vvalue vsecret';const show=node(line,'button','보기'),copy=node(line,'button','복사');show.type=copy.type='button';show.setAttribute('aria-label',row.title+' 비밀번호 보기');copy.setAttribute('aria-label',row.title+' 비밀번호 복사');show.onclick=()=>revealVault(row,show,output,false);copy.onclick=()=>revealVault(row,copy,output,true)}
+  if(row.note)node(card,'p',row.note).className='vnote'
+  node(card,'p',(row.updatedBy==='keh03130@gmail.com'?'차장님':'김과장')+' · '+fmt(row.updated)).className='vmeta'
+  const actions=node(card,'div','');actions.className='vline vtools';const edit=node(actions,'button','수정'),del=node(actions,'button','삭제');edit.type=del.type='button';edit.onclick=()=>vaultEdit(row)
+  del.onclick=async()=>{if(!confirm('이 공유 메모를 삭제할까요?'))return;del.disabled=true;const seq=vaultSeq;try{await vaultCall({op:'delete',id:row.id,version:vaultData.version});if(seq===vaultSeq&&vault.open)await loadVault()}catch(e){if(seq===vaultSeq&&vault.open)$('#vaultStatus').textContent=e.message}finally{del.disabled=false}}
+ }
+}
+$('#vaultAdd').onclick=()=>{if(vaultData)vaultEdit(null)};$('#vaultRefresh').onclick=loadVault;$('#vaultSearch').oninput=renderVault
+$('#vaultCancel').onclick=()=>{vaultForm.reset();vaultForm.hidden=true;$('#vaultList').hidden=false;$('#vaultStatus').textContent=''}
+$('#vClearPassword').onchange=()=>{$('#vPassword').disabled=$('#vClearPassword').checked;if($('#vClearPassword').checked)$('#vPassword').value=''}
+vaultForm.onsubmit=async e=>{
+ e.preventDefault();if(!vaultData)return
+ const payload={op:'save',id:vaultEditing,version:vaultData.version,title:$('#vTitle').value.trim(),url:$('#vUrl').value.trim(),username:$('#vUser').value,note:$('#vNote').value}
+ if($('#vClearPassword').checked)payload.password='';else if($('#vPassword').value||!vaultEditing)payload.password=$('#vPassword').value
+ const seq=vaultSeq,btn=$('#vaultSave');btn.disabled=true;$('#vaultStatus').textContent='암호화해서 저장 중…'
+ try{await vaultCall(payload);if(seq===vaultSeq&&vault.open){vaultForm.reset();await loadVault();if(vault.open)$('#vaultStatus').textContent='저장했어요.'}}
+ catch(e){if(seq===vaultSeq&&vault.open)$('#vaultStatus').textContent=e.message}finally{btn.disabled=false;payload.password=''}
+}
+setInterval(vaultCheck,90000)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vaultMaskAll();else vaultCheck()})
+window.addEventListener('pagehide',()=>{vault.close();vaultClear()})
 
 draw()
 sync(sessionStorage.getItem('ds.auth')||'').catch(()=>{if(sessionStorage.getItem('ds.auth'))signout()})
