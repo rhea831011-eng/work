@@ -301,7 +301,7 @@ function drawVaultIcon(){
  const b=document.createElement('button');b.id='vaultLauncher';b.className='app';b.setAttribute('aria-label','차·과장 공유함')
  const tile=node(b,'span','');tile.className='tile';const img=node(tile,'img','');img.src=config[35]?.img||lipstickIcon;img.alt='로즈빛 립스틱'
  const badge=node(tile,'span','NEW');badge.className='vnew';badge.hidden=!vaultNew
- node(b,'span','차·과장 공유함').className='caption';b.onclick=openVault;$('nav').append(b)
+ node(b,'span','차·과장 공유함').className='caption';badge.remove();b.onclick=()=>window.open('https://docs.google.com/spreadsheets/d/1anA_9SgfSymov0p5P3maustBKRaGTYP5sPPRZlgiiac/edit','_blank','noopener,noreferrer');$('nav').append(b)
 }
 function setVaultNew(value){vaultNew=!!value;const el=$('#vaultLauncher .vnew');if(el)el.hidden=!vaultNew}
 function vaultMaskAll(){for(const fn of [...vaultMasks])fn()}
